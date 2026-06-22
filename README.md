@@ -2,6 +2,10 @@
 
 Q-PIGEON is a local-action learning framework for sparse-pair grain growth prediction. It learns microstructure evolution from pairs of grain-ID snapshots rather than densely sampled time series, then rolls the learned policy forward autoregressively.
 
+<p align="center">
+  <img src="assets/readme/q-pigeon-area-rollout.png" alt="Q-PIGEON grain growth rollout and area evolution" width="86%">
+</p>
+
 ## What Is Here
 
 This repository contains the core Q-PIGEON implementation, baseline training scripts, and evaluation utilities.
