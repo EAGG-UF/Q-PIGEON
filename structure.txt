@@ -1,0 +1,324 @@
+Project structure: /nas/UFAD/yangh/Ultrasonics/Kang/yangh/Q_PIGEON_20260309/Q_PIGEON
+
+Q_PIGEON/
+├── agent.py  (14.8 KB)
+├── baseline/
+│   ├── models/
+│   │   ├── deeponet.py  (6.3 KB)
+│   │   ├── e3d_lstm.py  (7.6 KB)
+│   │   ├── ms_lstm.py  (6.7 KB)
+│   │   └── resunet.py  (6.1 KB)
+│   ├── preprocess.py  (6.3 KB)
+│   ├── test_baseline.py  (19.0 KB)
+│   └── train_baseline.py  (14.5 KB)
+├── data/
+│   ├── result/
+│   │   ├── agent/
+│   │   │   └── obs(17)_act(17)_mlpL(2)_lr(5e-05)_step(1)_bs(5000)/
+│   │   │       └── config.json  (1.1 KB)
+│   │   ├── env/
+│   │   │   └── obs(17)_act(17)_step(1)_pad(circular)_nseq(5)/
+│   │   │       ├── config.json  (1.3 KB)
+│   │   │       ├── seq000_step1/
+│   │   │       ├── seq001_step1/
+│   │   │       ├── seq002_step1/
+│   │   │       ├── seq003_step1/
+│   │   │       └── seq004_step1/
+│   │   ├── experiment_1/
+│   │   │   ├── sweep_config.json  (1.2 KB)
+│   │   │   ├── test/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_013304/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_014120/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_014936/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_015753/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_020606/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_021422/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_120546/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_121405/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_122223/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_123041/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_123857/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_124713/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_052225/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_053050/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_053914/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_054740/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_055602/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_060426/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_184647/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_185506/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_190325/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_191145/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_192002/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_192820/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_045215/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_053851/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_062524/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_071214/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_075857/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_084537/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_152527/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_161200/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_165835/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_174513/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_183151/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_191849/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_084410/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_093057/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_101741/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_110448/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_115139/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_123849/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_220713/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_225353/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_234033/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_002726/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_011410/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_020112/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_093142/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_110456/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_123704/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_140904/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_154113/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_171338/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_200505/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_213839/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_231035/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_004302/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_021548/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_034833/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_132511/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_145901/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_163119/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_180422/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_193655/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_211010/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_024726/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_042115/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_055350/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_072644/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_085917/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_103222/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_022235/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_024739/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_031242/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_033735/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_040220/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_042718/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_125527/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_132036/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_134541/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_141036/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_143524/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_150025/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_061248/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_063809/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_070328/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_072840/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_075341/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_081854/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_193635/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_200149/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_202701/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_205206/
+│   │   │   │   ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_211700/
+│   │   │   │   └── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_214205/
+│   │   │   └── train/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_013304/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_014120/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_014936/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_015753/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_020606/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(1)_20260310_021422/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_120546/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_121405/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_122223/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_123041/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_123857/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(10)_20260311_124713/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_052225/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_053050/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_053914/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_054740/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_055602/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(20)_20260312_060426/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_184647/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_185506/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_190325/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_191145/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_192002/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_192820/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_045215/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_053851/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_062524/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_071214/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_075857/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(1)_20260310_084537/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_152527/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_161200/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_165835/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_174513/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_183151/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(10)_20260311_191849/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_084410/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_093057/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_101741/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_110448/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_115139/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(20)_20260312_123849/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_220713/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_225353/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260310_234033/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_002726/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_011410/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(10)_pix(60000)_bs(5000)_nseq(5)_20260311_020112/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_093142/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_110456/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_123704/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_140904/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_154113/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(1)_20260310_171338/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_200505/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_213839/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260311_231035/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_004302/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_021548/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(10)_20260312_034833/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_132511/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_145901/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_163119/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_180422/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_193655/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(20)_20260312_211010/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_024726/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_042115/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_055350/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_072644/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_085917/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(20)_pix(60000)_bs(5000)_nseq(5)_20260311_103222/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_022235/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_024739/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_031242/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_033735/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_040220/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(1)_20260310_042718/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_125527/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_132036/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_134541/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_141036/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_143524/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(10)_20260311_150025/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_061248/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_063809/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_070328/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_072840/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_075341/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(20)_20260312_081854/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_193635/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_200149/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_202701/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_205206/
+│   │   │       ├── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_211700/
+│   │   │       └── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(5)_pix(60000)_bs(5000)_nseq(5)_20260310_214205/
+│   │   ├── experiment_baseline/
+│   │   │   ├── sweep_config.json  (1.1 KB)
+│   │   │   ├── test/
+│   │   │   │   └── deeponet_ns1_step1_lr5e-05_seed10_20260313_163850/
+│   │   │   └── train/
+│   │   │       └── deeponet_ns1_step1_lr5e-05_seed10_20260313_163850/
+│   │   ├── experiment_baseline_deeponet/
+│   │   │   ├── test/
+│   │   │   └── train/
+│   │   │       └── deeponet_ns1_step1_lr5e-05_seed10_20260313_163903/
+│   │   ├── experiment_baseline_e3d_lstm/
+│   │   │   ├── test/
+│   │   │   │   ├── e3d_lstm_ns1_step1_lr5e-05_seed10_20260313_163909/
+│   │   │   │   ├── e3d_lstm_ns1_step1_lr5e-05_seed20_20260313_164153/
+│   │   │   │   ├── e3d_lstm_ns1_step1_lr5e-05_seed30_20260313_164450/
+│   │   │   │   └── e3d_lstm_ns1_step1_lr5e-05_seed40_20260313_164800/
+│   │   │   └── train/
+│   │   │       ├── e3d_lstm_ns1_step1_lr5e-05_seed10_20260313_163909/
+│   │   │       ├── e3d_lstm_ns1_step1_lr5e-05_seed20_20260313_164153/
+│   │   │       ├── e3d_lstm_ns1_step1_lr5e-05_seed30_20260313_164450/
+│   │   │       ├── e3d_lstm_ns1_step1_lr5e-05_seed40_20260313_164800/
+│   │   │       └── e3d_lstm_ns1_step1_lr5e-05_seed50_20260313_165121/
+│   │   ├── experiment_baseline_ms_lstm/
+│   │   │   ├── test/
+│   │   │   │   ├── ms_lstm_ns1_step1_lr5e-05_seed10_20260313_163946/
+│   │   │   │   ├── ms_lstm_ns1_step1_lr5e-05_seed20_20260313_164225/
+│   │   │   │   ├── ms_lstm_ns1_step1_lr5e-05_seed30_20260313_164517/
+│   │   │   │   └── ms_lstm_ns1_step1_lr5e-05_seed40_20260313_164827/
+│   │   │   └── train/
+│   │   │       ├── ms_lstm_ns1_step1_lr5e-05_seed10_20260313_163946/
+│   │   │       ├── ms_lstm_ns1_step1_lr5e-05_seed20_20260313_164225/
+│   │   │       ├── ms_lstm_ns1_step1_lr5e-05_seed30_20260313_164517/
+│   │   │       └── ms_lstm_ns1_step1_lr5e-05_seed40_20260313_164827/
+│   │   ├── experiment_baseline_resunet/
+│   │   │   ├── test/
+│   │   │   │   └── resunet_ns1_step1_lr5e-05_seed10_20260313_163909/
+│   │   │   └── train/
+│   │   │       ├── resunet_ns1_step1_lr5e-05_seed10_20260313_163909/
+│   │   │       └── resunet_ns1_step1_lr5e-05_seed20_20260313_164652/
+│   │   ├── network/
+│   │   │   ├── obs(17)_act(17)_mlpL(2)_step(1)_pad(circular)_trained/
+│   │   │   │   ├── Thumbs.db  (47.5 KB)
+│   │   │   │   ├── checkpoints/
+│   │   │   │   ├── config.json  (1.9 KB)
+│   │   │   │   ├── pixel_217305.png  (219.2 KB)
+│   │   │   │   ├── pixel_253314.png  (221.2 KB)
+│   │   │   │   ├── pixel_76392.png  (221.6 KB)
+│   │   │   │   ├── qvalue_distribution.png  (165.1 KB)
+│   │   │   │   └── qvalue_map.png  (978.2 KB)
+│   │   │   └── obs(17)_act(17)_mlpL(2)_step(1)_pad(circular)_untrained/
+│   │   │       ├── Thumbs.db  (44.0 KB)
+│   │   │       ├── checkpoints/
+│   │   │       ├── config.json  (1.9 KB)
+│   │   │       ├── pixel_217305.png  (241.4 KB)
+│   │   │       ├── pixel_253314.png  (235.0 KB)
+│   │   │       ├── pixel_76392.png  (215.7 KB)
+│   │   │       ├── qvalue_distribution.png  (154.7 KB)
+│   │   │       └── qvalue_map.png  (815.9 KB)
+│   │   ├── q_stat/
+│   │   │   └── bw(7)_obs(17)_act(17)_argmax_dist_trained_20260311_181839/
+│   │   │       ├── Thumbs.db  (58.0 KB)
+│   │   │       ├── action_window_heatmap.png  (236.8 KB)
+│   │   │       ├── argmax_distances.npz  (345.5 KB)
+│   │   │       ├── checkpoints/
+│   │   │       ├── config.json  (1.4 KB)
+│   │   │       ├── dist_histogram.png  (535.5 KB)
+│   │   │       ├── dist_spatial_map.png  (10709.5 KB)
+│   │   │       ├── loss_curve.png  (156.4 KB)
+│   │   │       └── loss_history.json  (461 B)
+│   │   ├── test/
+│   │   │   └── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_011709/
+│   │   │       ├── config.json  (1.1 KB)
+│   │   │       ├── evolution.mp4  (3928.7 KB)
+│   │   │       ├── frame_comparison_grid.png  (330.9 KB)
+│   │   │       └── grain_area_curve.png  (68.0 KB)
+│   │   └── train/
+│   │       └── obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(1)_pix(60000)_bs(5000)_nseq(5)_20260310_011709/
+│   │           ├── checkpoints/
+│   │           ├── config.json  (1.1 KB)
+│   │           ├── loss_curve.png  (46.3 KB)
+│   │           └── loss_history.json  (616 B)
+│   └── training_data/
+│       ├── trainset_PF_256_dt6_All.h5  (1318302.0 KB)
+│       └── trainset_PF_512_dt6_All.h5  (10751602.0 KB)
+├── env.py  (21.6 KB)
+├── experiment_1.py  (15.6 KB)
+├── experiment_baseline.py  (8.2 KB)
+├── experiment_baseline_deeponet.py  (7.1 KB)
+├── experiment_baseline_e3d_lstm.py  (7.1 KB)
+├── experiment_baseline_ms_lstm.py  (7.1 KB)
+├── experiment_baseline_resunet.py  (7.1 KB)
+├── functions/
+│   ├── __init__.py  (1.4 KB)
+│   ├── data.py  (11.8 KB)
+│   ├── labels.py  (3.3 KB)
+│   └── physics.py  (9.1 KB)
+├── network.py  (22.3 KB)
+├── q_stat.py  (21.2 KB)
+├── show_structure.py  (3.1 KB)
+├── structure.txt  (29.2 KB)
+├── test.py  (20.0 KB)
+└── train.py  (13.9 KB)

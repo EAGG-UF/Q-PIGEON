@@ -1,0 +1,65 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Local editor and agent state
+.vscode/
+.idea/
+.codex
+.agents/
+.DS_Store
+
+# Training data, generated results, and model artifacts
+data/training_data/
+data/result/
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+
+# Logs and scheduler/runtime outputs
+*.log
+logs/
+wandb/
+runs/
+
+# Generated media and large binary outputs
+*.mp4
+*.avi
+*.mov
+*.gif
+*.tif
+*.tiff
+
+# Reference papers and other large binary documents
+baseline_paper/*.pdf
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+# Embedded external Git repository; remove this rule only if vendoring it intentionally.
+PRIMME/

@@ -1,0 +1,1159 @@
+\documentclass[fleqn,10pt]{wlscirep}
+
+% ---------------------------
+% Packages
+% ---------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{bm}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+% \usepackage{caption}     % removed: conflicts with wlscirep template
+% \usepackage{subcaption}  % removed: conflicts with wlscirep template
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{cleveref}
+\usepackage{url}
+\usepackage{wrapfig}
+\providecommand{\keywords}[1]{\textbf{Keywords:} #1}
+
+% ---------------------------
+% Convenience macros
+% ---------------------------
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\finalfigure}[1]{\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{#1}}
+
+% ---------------------------
+% Title & Authors
+% ---------------------------
+\title{Q-PIGEON: Q-learning based Physics-Informed Grain Evolution Optimization Network}
+
+\author[1]{Kang Yang}
+\author[1]{Hanbo Yang}
+\author[1]{Zhongzheng Ren Zhang}
+\author[1]{Zhuoyang Zhou}
+\author[1]{Zhihui Tian}
+\author[1]{Vishal Yadav}
+\author[3]{Amanda R. Krause}
+\author[2]{Michael R. Tonks}
+\author[1,*]{Joel B. Harley}
+
+\affil[1]{Department of Electrical and Computer Engineering, University of Florida, Gainesville, USA}
+\affil[2]{Department of Materials Science and Engineering, University of Florida, Gainesville, USA}
+\affil[3]{Department of Materials Science and Engineering, Carnegie Mellon University, Pittsburgh, USA}
+\affil[*]{joel.harley@ufl.edu}
+
+% ---------------------------
+% Abstract
+% ---------------------------
+\begin{abstract}
+Predicting polycrystalline grain growth is a fundamental challenge in
+computational materials science, with direct implications for the mechanical,
+thermal, and chemical properties of engineered materials. Existing deep
+learning approaches for grain growth prediction share a critical limitation:
+they require training on densely sampled, uniformly spaced time-series data,
+which is fundamentally incompatible with how experimental microstructure
+measurements are actually collected, typically as a few measurements
+separated by long measurement intervals, deliberately designed to ensure
+statistically meaningful grain boundary displacements between observations.
+This mismatch severely restricts the applicability of current methods to
+real experimental data. We introduce Q-PIGEON (Q-learning based
+Physics-Informed Grain Evolution Optimization Network), a novel reinforcement
+learning framework that directly addresses this limitation by requiring only
+a few measurements with long measurement intervals for training. By
+formulating grain boundary migration as a Markov Decision Process, Q-PIGEON
+treats each lattice site as an independent agent that learns physically
+consistent orientation-flip decisions from local interfacial energy landscapes,
+rather than performing global microstructure-to-microstructure prediction.
+This locality-based formulation enables exceptional data efficiency: a single
+pair of microstructure snapshots is sufficient for training, directly matching
+the sparse acquisition conditions of experimental techniques such as 3D X-ray
+diffraction microscopy. We benchmark Q-PIGEON against four state-of-the-art
+deep learning baselines, DeepONet, ResUNet, MS-LSTM, and E3D-LSTM, across
+varying measurement intervals ($\Delta t = 0.6$--$12.0$\,s) and training data
+volumes ($N_{\text{sets}} = 1$--$20$). Q-PIGEON consistently outperforms all
+competing methods at both the pixel level and in macroscopic grain growth
+kinetics, achieving substantially lower prediction errors and accurately
+reproducing grain coarsening statistics, while competing recurrent
+architectures catastrophically fail under long measurement intervals. %These results establish Q-PIGEON as the most capable and data-efficient framework for grain growth prediction under practical experimental conditions.
+\end{abstract}
+
+\begin{document}
+
+\flushbottom
+\maketitle
+\thispagestyle{empty}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=8cm]{Figure/pigeon.png}
+\end{figure}
+
+% ---------------------------
+% Keywords
+% ---------------------------
+\section*{Keywords}
+Grain growth; Microstructure evolution; Reinforcement learning; Q-learning;
+Physics-informed machine learning; Long measurement interval;
+Sparse experimental data; Deep learning
+
+% ---------------------------
+% Introduction
+% ---------------------------
+
+\section{Introduction}
+\label{sec:introduction}
+
+The grain structure of polycrystalline materials fundamentally governs their
+physical and mechanical properties. During thermal annealing, grains
+continuously coarsen through a process known as grain growth, in which some
+grains enlarge while others shrink, driven by the thermodynamic tendency to
+reduce total interfacial energy. This evolution directly affects the final
+microstructure~\cite{nino2025data}, influencing properties such as
+strength~\cite{palumbo1991grain}, corrosion
+resistance~\cite{palumbo1991grain}, creep~\cite{gifkins1976grain}, and
+stress-corrosion cracking~\cite{lehockey2004relationship}. Consequently,
+understanding and predicting grain evolution remains a central goal in
+computational materials design~\cite{yang2021self, farizhandi2023spatiotemporal}.
+
+\paragraph{Traditional simulation approaches and their limitations.}
+Grain growth has been extensively studied through computational
+simulation~\cite{miyoshi2017multi, salama2020role, xue2022physics}. These
+methods fall broadly into deterministic approaches, including phase
+field~\cite{miyoshi2017multi, miyoshi2017ultra, salama2020role, yang2021phase,
+xue2022physics}, level set~\cite{cruz2014assessment, elsey2013simulations,
+fausty20202d}, and front tracking~\cite{lazar2010more, lazar2011more}, and
+probabilistic approaches such as Monte Carlo
+Potts~\cite{holm2001misorientation, gruber2009misorientation}, cellular
+automata~\cite{lan2006mesoscale}, and mode
+filter~\cite{melville2024anisotropic} models. While each method has distinct
+strengths~\cite{hallberg2011approaches, mason2015geometric}, all share a
+common challenge: high computational cost arising from the need for fine
+spatial and temporal discretization, making large-scale simulations resource-
+and time-intensive~\cite{nino2025data, xue2022physics, qin2024graingnn}. To
+simplify these models, isotropic grain boundary properties are often
+assumed~\cite{bhattacharya2021grain}. While some models incorporate
+anisotropic properties~\cite{hu2022accelerating, melville2024anisotropic},
+even these physics-driven simulations fail to fully capture grain growth
+behavior observed in recent
+experiments~\cite{bhattacharya2021grain, muralikrishnan2023observations},
+motivating the search for data-driven alternatives.
+
+\paragraph{Machine learning approaches: progress and persistent limitations.}
+Machine learning and deep learning have emerged as promising alternatives for
+modeling grain growth directly from data, circumventing the computational cost
+of traditional simulations. Data-driven models have been applied to various
+forms of microstructure
+evolution~\cite{yang2021self, dai2021graph, fan2024accelerate,
+melville2024anisotropic, melville2024new, yan2022novel, kim2023stochastic}.
+Among these, recurrent neural networks (RNNs) have been widely used due to
+their ability to process sequential microstructure data. Various
+dimensionality reduction techniques, including
+PCA~\cite{montes2021accelerating}, Isomap~\cite{hu2022accelerating}, and
+UMAP~\cite{hu2022accelerating}, together with deep learning-based feature
+extractors such as convolutional neural
+networks~\cite{wu2023emulating, ahmad2023accelerating, yang2021self},
+autoencoders~\cite{ahmad2023accelerating}, and
+transformers~\cite{qin2023grainnn, qin2024graingnn}, have been combined with
+GRU- and LSTM-based models~\cite{montes2021accelerating, hu2022accelerating}
+to predict microstructure evolution in spinodal
+decomposition~\cite{montes2021accelerating, hu2022accelerating,
+wu2023emulating, ahmad2023accelerating} and grain
+solidification~\cite{qin2023grainnn, qin2024graingnn}. Feed-forward
+alternatives include U-Net-based surrogate
+models~\cite{peivaste2022accelerating} and hybrid frameworks combining
+convolutional autoencoders with deep neural operators (DeepONet) to replace
+phase-field solvers for interpolation and extrapolation
+tasks~\cite{oommen2022learning}. However, among these numerous approaches,
+only a few have been applied specifically to grain
+growth~\cite{nino2025data, yan2022novel}, and existing models still suffer
+from slow training due to sequential temporal
+dependencies~\cite{oommen2022learning}. Moreover, these approaches generally
+lack interpretability, while inputs and outputs are well-defined, the
+physical reasoning behind specific microstructural changes remains opaque,
+and do not incorporate prior knowledge about the physics governing grain
+boundary migration.
+
+\paragraph{Prior physics-informed work: PRIMME and APRIMME.}
+Significant progress toward interpretable, physics-informed grain growth
+prediction was made with the Physics-Regularized Interpretable Machine
+Learning Microstructure Evolution (PRIMME) model~\cite{yan2022novel}. PRIMME
+addresses the interpretability gap by introducing an \emph{action likelihood}
+metric, a learned probability distribution over possible grain boundary
+migration directions, and incorporates physics-based regularization
+ensuring that, on average, the total grain boundary area does not increase
+over time. This formulation makes the model's predictions physically
+grounded and locally interpretable. PRIMME was subsequently extended to
+Anisotropic PRIMME (APRIMME)~\cite{melville2024anisotropic}, which
+incorporates grain boundary misorientation as an additional input to account
+for anisotropic grain boundary energy and mobility, broadening its
+applicability to more realistic polycrystalline systems.
+
+Despite these advances, both PRIMME and APRIMME share a fundamental
+constraint: they require training on \emph{densely sampled consecutive frames}, specifically five adjacent time steps, and cannot learn from
+non-adjacent microstructure observations. This requirement directly conflicts
+with experimental data acquisition using 3D X-ray diffraction microscopy
+(3D-XRM), a non-destructive technique that tracks grain boundaries in a
+polycrystal over time. Due to its limited spatial resolution and long
+acquisition times, 3D-XRM cannot capture continuous grain boundary motion.
+Instead, measurements are conducted intermittently, with the time between
+observations long enough to ensure grain boundaries have moved beyond the
+resolution limit ($\sim$1.5\,\textmu m)~\cite{bernier2020high}. The available
+training data therefore consists of \textbf{a few measurements} separated by
+\textbf{long measurement intervals}, precisely the regime that PRIMME and
+APRIMME were not designed to handle.
+
+\paragraph{The core challenge: long measurement intervals and a few measurements.}
+The limitation of PRIMME and APRIMME is not unique to those models; it
+reflects a fundamental assumption shared by virtually all existing deep
+learning approaches for grain growth and microstructure evolution: that
+training requires densely sampled, uniformly spaced time-series data. In
+practice, however, experimental microstructure data is collected as a few
+measurements with long measurement intervals, deliberately designed to ensure
+statistically meaningful grain boundary displacements between observations.
+Applying densely supervised models to such data is fundamentally problematic:
+recurrent architectures degrade rapidly as the measurement interval increases,
+and as we demonstrate in Section~\ref{sec:result_discussion}, MS-LSTM and
+E3D-LSTM fail catastrophically even at moderate measurement intervals. No
+existing approach was designed with long measurement intervals and a few
+measurements as its primary operating regime.
+
+\paragraph{Q-PIGEON: a new independent framework.}
+We introduce Q-PIGEON (Q-learning based Physics-Informed Grain Evolution
+Optimization Network), an independent reinforcement learning framework
+developed from first principles for grain growth prediction under practical
+experimental conditions. Q-PIGEON is not an extension of or modification to
+PRIMME, APRIMME, or any other prior grain growth model. It is a
+self-contained architecture motivated directly by the physical mechanism of
+grain boundary migration, which we reformulate as a Markov Decision Process
+(MDP).
+
+The key insight is that grain boundary migration is fundamentally a
+\emph{local}, energy-driven process: each lattice site independently decides
+whether to adopt a neighboring grain's orientation, driven by local
+interfacial energy reduction. In the Q-PIGEON framework, each lattice site
+acts as an independent reinforcment learning (RL) agent that observes the interfacial energy of its
+local neighborhood, selects a discrete orientation-flip action, and receives
+a binary reward encoding whether that flip was observed in the real
+microstructure transition. This locality prior is the structural solution to
+the sparse data challenge. Because each pixel neighborhood constitutes an
+independent training sample, a single microstructure image already provides
+thousands of spatially distinct boundary configurations, making the model
+fully trainable from a few measurements, even with long measurement intervals,
+without performance degradation. Furthermore, the discrete action space is
+restricted to orientations already present in the local neighborhood,
+providing a built-in physical constraint that prevents the generation of
+non-physical grain configurations, a guarantee that direct image-to-image
+prediction methods cannot provide.
+
+In this paper, we introduce the Q-learning problem formulation and model
+architecture (Section~\ref{sec:methods}), describe the phase field simulation
+data used for training and evaluation
+(Section~\ref{sec:data_acquisition}), and present a comprehensive benchmark
+of Q-PIGEON against four state-of-the-art deep learning baselines, including DeepONet, ResUNet, MS-LSTM, and E3D-LSTM, across varying measurement
+intervals ($\Delta t = 0.6$--$12.0$\,s) and training data volumes
+($N_{\text{sets}} = 1$--$20$) in Section~\ref{sec:result_discussion}. We
+demonstrate that Q-PIGEON consistently outperforms all competing methods at
+both the pixel level and in macroscopic grain growth kinetics, and remains
+robust in the practically challenging regime of long measurement intervals
+and a few measurements where existing approaches fail most severely.
+
+% ================================================================
+\section{Methods}
+\label{sec:methods}
+% ================================================================
+
+\subsection*{Why Reinforcement Learning for Grain Growth?}
+
+Existing deep learning approaches treat grain growth prediction as a
+supervised sequence prediction task: given one or more input microstructure
+frames, predict the next output frame. This formulation implicitly encodes a
+\emph{dense temporal supervision} assumption, the model learns a direct
+mapping between frames at a specific, fixed time interval, and must be
+retrained if that interval changes. This assumption breaks down immediately
+under practical experimental conditions, where only a few measurements
+separated by long measurement intervals are available. Increasing the
+measurement interval degrades the quality of the learned mapping, and
+ultimately causes the prediction to collapse entirely, as we demonstrate for
+MS-LSTM and E3D-LSTM in Section~\ref{sec:result_discussion}.
+
+Reinforcement learning (RL) resolves this mismatch through a fundamentally
+different inductive bias. Rather than learning a global mapping from
+microstructure to microstructure, RL decomposes the prediction problem into
+independent local decisions: each lattice site independently decides which
+neighboring grain orientation to adopt at each step. This decomposition
+directly addresses the two core challenges of sparse experimental data.
+
+\textbf{Data efficiency from a few measurements.} Each pixel neighborhood
+constitutes an independent training sample. A single $256 \times 256$
+microstructure image with $\sim$256 grains already provides thousands of
+spatially distinct boundary configurations covering the relevant grain
+boundary physics. Training from a single frame pair, even with a long
+measurement interval, therefore provides sufficient coverage of the local
+migration rules without requiring additional global snapshots.
+
+\textbf{Robustness to long measurement intervals.} The RL agent learns a
+local, instantaneous migration rule: given the current interfacial energy
+landscape at a site, what orientation flip should occur at this step? This
+rule is independent of the absolute time gap between training frames. Grain
+growth over a long measurement interval is reproduced by autoregressively
+applying the learned local rule over many steps, rather than by supervising
+directly on long-range temporal transitions. The model therefore does not
+need to ``bridge'' a large temporal gap in a single prediction step, it
+simply applies the same learned local physics repeatedly.
+
+These properties make RL the natural framework for grain growth prediction
+under practical experimental conditions and motivate the design of Q-PIGEON,
+as detailed in the following sections.
+
+\subsection{Preliminaries: Reinforcement Learning and Q-Learning}
+
+Reinforcement learning (RL) is a machine learning paradigm in which an
+autonomous agent learns to make sequential decisions by interacting with an
+environment. The agent discovers optimal behavior through trial and error,
+guided by a scalar reward signal that reflects the desirability of each
+action taken.
+
+The interaction between the agent and the environment is formalized through
+the Markov Decision Process (MDP) framework. At each time step, the agent
+observes the current state $s$ of the environment, selects an action $a$
+from the available action space, and receives a reward $r$ that quantifies
+the immediate consequence of that action. The environment then transitions
+to a new state $s'$. The agent's goal is to learn a policy $\pi(a|s)$, a mapping from states to actions, that maximizes the cumulative reward over
+time.
+
+Q-learning achieves this by learning a Q-value function $Q(s,a)$, which
+estimates the expected reward of taking action $a$ in state $s$. Intuitively,
+the Q-value can be understood as a scoring function: given the current state,
+the agent assigns a score to each available action and selects the one with
+the highest score. The optimal policy is therefore:
+\begin{equation}
+    \pi^*(s) = \argmax_{a} Q(s,a)
+    \label{eq:greedy_pre}
+\end{equation}
+In practice, when the state space is large or continuous, the Q-value function
+is approximated by a neural network with parameters $\theta$, trained by
+minimizing the mean squared error between predicted Q-values and target values
+derived from observed transitions:
+\begin{equation}
+    \mathcal{L}(\theta) = \mathbb{E}\left[\left(Q(s,a;\theta) - y\right)^2\right]
+    \label{eq:dqn_loss}
+\end{equation}
+where $y$ denotes the Q-target constructed from observed
+data~\cite{mnih_human-level_2015}. In the following section, we show how
+this framework maps naturally onto the problem of polycrystalline grain growth,
+enabling Q-PIGEON to learn physically consistent grain boundary migration
+dynamics directly from phase field simulation data.
+
+\subsection{Problem Formulation}
+\label{sec:formulation}
+
+Grain growth is a thermodynamically driven process in which microstructural
+evolution is governed by the reduction of total interfacial energy. We
+formulate this process as a Markov Decision Process (MDP), providing a
+principled reinforcement learning framework for learning grain boundary
+migration dynamics directly from data. Formally, the MDP is defined as a
+tuple $(\mathcal{S}, \mathcal{A}, \mathcal{R})$, where $\mathcal{S}$ is the
+state space, $\mathcal{A}$ is the action space, and $\mathcal{R}(s,a)$ is
+the reward function. As Q-PIGEON adopts a model-free approach, the state
+transition probability is not explicitly modeled; instead, the agent learns
+optimal behavior directly from observed microstructure transitions. Each
+component is defined as follows in the context of polycrystalline grain
+growth.
+
+\textbf{State.} The state $s \in \mathcal{S}$ of each agent is defined as
+the interfacial energy descriptor of its local neighborhood, computed by a
+sliding window over the microstructure. This encoding quantifies the degree
+of misorientation between the center pixel and its surrounding neighbors,
+providing a physically meaningful representation of the local energy
+landscape. The specific window size and detailed construction of this state
+representation are described in Section~\ref{sec:state_representation}.
+
+\textbf{Action.} The action $a \in \mathcal{A}$ available to each agent is
+the selection of a neighbor's grain orientation to adopt, or to retain its
+current orientation. The action space is defined over a local window centered
+on each pixel, where each entry corresponds to one candidate neighbor
+orientation. The specific window size and its physical justification are
+discussed in Section~\ref{sec:action_space}. This discrete action space
+captures the essential physics of grain boundary migration: a pixel at a
+boundary will tend to switch its identity to reduce local interfacial energy.
+
+\textbf{Reward.} The reward $\mathcal{R}(s,a)$ is defined as a binary signal
+derived from observed microstructure transitions between consecutive phase
+field simulation frames: $r=1$ if the center pixel adopted the corresponding
+neighbor's orientation between time steps $t$ and $t+1$, and $r=0$ otherwise.
+This reward signal directly encodes the physical principle that grain boundary
+migration is driven by interfacial energy reduction. Setting the discount
+factor $\gamma=0$, the Q-target reduces to the immediate reward $y=r(s,a)$,
+allowing Q-targets to be constructed directly from observed data without
+temporal bootstrapping, while remaining consistent with the standard
+Q-learning framework. Critically, this formulation requires only two
+microstructure snapshots to form a valid training pair, regardless of the
+measurement interval $\Delta t$ between them, which is what enables Q-PIGEON
+to train from a few measurements with long measurement intervals.
+
+\textbf{Agent.} Each pixel in the microstructure is treated as an
+independent agent. Given the locality of grain boundary migration, where
+the evolution of each site is determined solely by its immediate neighborhood, the decisions of all pixels can be processed independently, reducing the
+multi-agent system to a collection of single-agent problems sharing a common
+policy network. Concretely, each agent consists of a Q-value function
+$Q(s,a;\theta)$ approximated by a fully connected neural network with
+parameters $\theta$, which assigns a scalar value to each available action
+$a \in \mathcal{A}$ given the current state $s \in \mathcal{S}$. A greedy
+policy is then applied to select the action with the highest Q-value:
+\begin{equation}
+    \pi^*(s) = \argmax_{a} Q(s,a;\theta)
+    \label{eq:greedy}
+\end{equation}
+The network is trained by minimizing the mean squared error between predicted
+Q-values and Q-targets constructed from observed microstructure transitions:
+\begin{equation}
+    \mathcal{L}(\theta) = \mathbb{E}\left[\left(Q(s, a; \theta) - r(s,a)\right)^2\right]
+    \label{eq:loss}
+\end{equation}
+At inference, the greedy policy is applied autoregressively to perform
+multi-step rollout from $t=T$ to $t=T+N$.
+
+\subsection{State Representation}
+\label{sec:state_representation}
+
+In the Q-learning framework, the state $s$ encodes the local environment that
+the agent observes when making a decision. The state of each agent is a
+sliding window of grain IDs extracted from the microstructure lattice,
+centered on the corresponding pixel, as illustrated in
+Fig.~\ref{fig:input_representation}.
+
+Grain boundary migration is primarily governed by the reduction of interfacial
+energy, making the local energy landscape the most physically informative
+representation of each agent's state. This physical principle motivates the
+use of interfacial energy as the state feature: by encoding the local energy
+landscape rather than raw grain IDs, the model receives the most physically
+relevant information for predicting boundary migration, which is the defining
+characteristic of a physics-informed approach.
+
+Concretely, for each pixel $i$, the local interfacial energy $e_i$ is defined
+as the number of pixels within a neighborhood window that carry a different
+grain ID from the center pixel:
+\begin{equation}
+    e_i = \sum_{j \in \mathcal{N}_i} \mathbf{1}[g_j \neq g_i]
+    \label{eq:local_energy}
+\end{equation}
+where $\mathcal{N}_i$ denotes the set of neighbors centered on pixel $i$,
+$g_i$ and $g_j$ are the grain IDs of pixels $i$ and $j$ respectively, and
+$\mathbf{1}[\cdot]$ is the indicator function. For clarity,
+Fig.~\ref{fig:input_representation} illustrates this computation using a
+$3 \times 3$ neighborhood; the actual implementation uses a $7 \times 7$
+window. This operation yields a scalar integer energy value at every pixel,
+producing an interfacial energy map over the entire microstructure. The state
+feature for each pixel is then constructed by extracting a local patch from
+this energy map centered on that pixel, which is flattened and passed as
+input to the Q-value network.
+
+\subsection{Action Space}
+\label{sec:action_space}
+
+In the Q-learning framework, the action space $\mathcal{A}$ defines the set
+of decisions available to the agent at each state. For each pixel in the
+microstructure, an action $a$ is defined as a grain orientation flip: the
+center pixel adopts the grain orientation of one of its neighboring pixels,
+or retains its current orientation.
+
+This definition is grounded in the physical mechanism of grain boundary
+migration: a pixel can only flip its grain identity to that of an immediately
+adjacent grain. It is physically meaningless for a pixel to spontaneously
+acquire an orientation that does not exist in its local neighborhood. The
+action space is therefore defined over a $17 \times 17$ window centered on
+each pixel, where each of the $17 \times 17 = 289$ entries corresponds to one
+candidate orientation flip the center pixel may execute, as illustrated in
+Fig.~\ref{fig:label_construction}.
+
+At each time step, the agent selects one action $a \in \mathcal{A}$ by
+applying a greedy policy over the predicted Q-values:
+\begin{equation}
+    \pi^*(s) = \argmax_{a \in \mathcal{A}} Q(s, a;\theta)
+\end{equation}
+The selected action is then executed by assigning the center pixel the grain
+orientation of the chosen neighbor, driving the microstructure toward a lower
+interfacial energy configuration.
+
+\subsection{Q-Target Construction}
+\label{sec:q_target}
+
+As established in Section~\ref{sec:formulation}, the Q-target reduces to the
+immediate reward $y = r(s, a)$, which allows Q-targets to be constructed
+directly from pairs of observed microstructure snapshots without temporal
+bootstrapping. This is the mechanism by which Q-PIGEON accommodates long
+measurement intervals: the binary reward simply encodes whether a pixel
+flipped its orientation between any two observed frames, regardless of how
+far apart in time those frames are.
+
+Concretely, for each pixel $i$, the Q-target for action $a$, corresponding
+to adopting the orientation of neighbor $j$ within the $17 \times 17$ action
+window, is defined as a binary label derived by comparing the
+microstructure at consecutive time steps $t$ and $t+1$, as illustrated in
+Fig.~\ref{fig:label_construction}:
+\begin{equation}
+    y(s, a) = \mathbf{1}\left[g_i^{(t+1)} = g_j^{(t)}\right]
+    \label{eq:binary_label}
+\end{equation}
+where $g_i^{(t+1)}$ is the grain ID of the center pixel at time $t+1$, and
+$g_j^{(t)}$ is the grain ID of neighbor $j$ at time $t$. A value of $y=1$
+indicates that the center pixel executed the orientation flip to neighbor $j$
+between time steps, while $y=0$ indicates that no such flip occurred. This
+binary label directly encodes the observed grain boundary migration event as
+a Q-target, enabling supervised training of the Q-value network from
+microstructure transition data.
+
+\subsection{Agent: Architecture and Training}
+\label{sec:architecture}
+
+The Q-value function $Q(s, a; \theta)$ is approximated by a fully connected
+neural network that maps the 289-dimensional state feature vector to a
+289-dimensional Q-value vector, where each output entry corresponds to the
+predicted Q-value of one candidate orientation flip in the $17 \times 17$
+action window. Since grain boundary migration only occurs at boundary sites,
+the network is applied exclusively to boundary pixels, pixels whose
+interfacial energy is nonzero, while interior pixels are left unchanged.
+The full network architecture is summarized in Table~\ref{tab:network}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Network architecture of Q-PIGEON.}
+    \begin{tabular}{ccccc}
+        \toprule
+        Layer & Type & Input Dim & Output Dim & Activation \\
+        \midrule
+        1 & Linear & 289  & 1764 & ReLU + BN + Dropout \\
+        2 & Linear & 1764 & 882  & ReLU + BN + Dropout \\
+        3 & Linear & 882  & 441  & ReLU + BN + Dropout \\
+        4 & Linear & 441  & 289  & ReLU + BN + Dropout \\
+        5 & Linear & 289  & 289  & ReLU + BN + Dropout \\
+        6 & Linear & 289  & 289  & ReLU \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:network}
+\end{table}
+
+The agent is trained via a multi-step rollout strategy, as illustrated in
+Fig.~\ref{fig:architecture}. At each training episode, a frame pair is
+sampled from the training data by randomly selecting a starting frame within
+the first 30 frames of the sequence, where the early-stage microstructure
+contains a large number of small grains that provide a richer set of boundary
+states and more diverse migration patterns for the agent to learn from. The
+agent then rolls out from the starting frame for $N$ steps, where each
+predicted microstructure serves as the environment state for the subsequent
+step. At the final rollout step, each boundary pixel constitutes an
+independent transition $(s, a, y)$. A mini-batch of transitions is randomly
+sampled from all available boundary pixels of the current microstructure,
+following the experience replay paradigm of
+DQN~\cite{mnih_human-level_2015}, and the agent updates its parameters by
+minimizing the mean squared error between the predicted Q-values and the
+Q-targets:
+\begin{equation}
+    \mathcal{L}(\theta) = \mathbb{E}\left[\left(Q(s, a; \theta) - y(s,a)\right)^2\right]
+    \label{eq:loss_arch}
+\end{equation}
+To ensure that the agent is exposed to microstructure configurations at
+different stages of grain growth, a new frame pair is randomly resampled at
+every update, improving the generalizability of the learned policy across
+different grain morphologies. The number of updates per episode is kept
+constant by fixing the total number of transitions processed per sequence,
+ensuring that episodes with fewer boundary pixels receive the same number of
+parameter updates as those with more. To ensure fair comparison across
+different values of $N_{\text{sets}}$, the total training budget is held
+constant such that $\text{episodes} \times N_{\text{sets}} = \text{const}$,
+so that models trained on fewer measurement sets receive proportionally more
+episodes.
+
+At inference, the trained agent applies the greedy policy autoregressively
+from any given initial microstructure, executing the orientation flip with
+the highest predicted Q-value at each boundary pixel to generate long-term
+grain growth predictions:
+\begin{equation}
+    \pi^*(s) = \argmax_{a \in \mathcal{A}} Q(s, a;\theta)
+\end{equation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Figure/Picture1}
+    \caption{Input representation for Q-PIGEON using interfacial energy
+    encoding. Left: a polycrystalline grain microstructure where each grain
+    is represented by a distinct orientation label (a, b, c, etc.). A sliding
+    window scans across the microstructure, and for each window position, the
+    center pixel's local neighborhood is encoded as an interfacial energy
+    value --- the count of neighboring pixels within a 3$\times$3 sub-window
+    that differ from the center pixel in orientation. Note that the
+    3$\times$3 sub-window shown here is for illustrative purposes; the actual
+    implementation uses a 7$\times$7 window. This transformation converts the
+    raw grain structure into a quantitative interfacial energy map (right),
+    where higher values indicate pixels located at or near grain boundaries
+    with more complex local topology. This physically meaningful encoding
+    serves as the state representation for Q-PIGEON, enabling the model to
+    learn grain boundary migration dynamics from local energy landscapes
+    rather than raw pixel intensities.}
+    \label{fig:input_representation}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Figure/Picture2}
+    \caption{Label construction for Q-PIGEON training using microstructure
+    differences between consecutive time steps. Left: the grain microstructure
+    at time $t$ with a local patch extracted around the center pixel
+    (highlighted in red). Middle: the same spatial region at time $t+1$,
+    showing how grain boundaries have evolved. Right: the action label map
+    computed by comparing the center pixel's 3$\times$3 neighborhood between
+    time steps $t$ and $t+1$ (the 3$\times$3 neighborhood shown here is for
+    illustrative purposes; the actual implementation uses a 17$\times$17
+    window). A value of 0 indicates that the neighbor retains the same grain
+    identity as the center pixel, while a value of 1 indicates the action
+    taken --- the center pixel adopted that neighbor's orientation. Rather
+    than predicting the full microstructure directly, Q-PIGEON learns this
+    local action pattern from observed boundary migrations. At inference, the
+    argmax is applied over the predicted action probabilities to execute a
+    greedy policy, selecting the orientation the center pixel should adopt to
+    best minimize local interfacial energy.}
+    \label{fig:label_construction}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Figure/Picture3}
+    \caption{Training procedure of Q-PIGEON via multi-step rollout. At each
+    rollout step, the interfacial energy feature is extracted from the current
+    microstructure as described in Section~\ref{sec:state_representation}, and
+    fed into a fully connected network that outputs a Q-value for each
+    candidate orientation flip in the $17\times17$ action window. For clarity,
+    the $17\times17$ action window is illustrated as a $3\times3$ patch in the
+    figure. The Q-target is the binary action label derived from observed
+    microstructure transitions as described in Section~\ref{sec:q_target}.
+    Starting from the microstructure at $t=T$, the predicted microstructure
+    at each step serves as the input for the subsequent step. This rollout is
+    repeated for $N$ steps, and the loss is computed only at the final step
+    $t=T+N$ by comparing the predicted Q-values against Q-targets derived
+    from the observed transition between the rolled-out microstructure and the
+    ground-truth frame. All rollout steps share the same network parameters
+    $\theta$, enabling the model to learn grain boundary migration dynamics
+    that remain physically consistent over multiple steps rather than a single
+    transition.}
+    \label{fig:architecture}
+\end{figure}
+
+% ================================================================
+\section{Data Acquisition}
+\label{sec:data_acquisition}
+% ================================================================
+
+\subsection{Phase Field Simulation Data}
+\label{sec:data_pf}
+
+Training and evaluation data were generated using the MOOSE
+(Multiphysics Object-Oriented Simulation Environment) phase field
+module~\cite{gaston_moose_2009}, which solves a system of Allen--Cahn
+equations to simulate curvature-driven grain boundary migration:
+\begin{equation}
+    \frac{\partial \eta_k}{\partial t} = -L \frac{\delta \mathcal{F}}{\delta \eta_k},
+    \label{eq:allen_cahn}
+\end{equation}
+where $L$ is the grain boundary mobility and $\mathcal{F}$ is the free energy
+functional encoding interfacial energy. Each simulation was initialized with
+approximately $256$ randomly seeded grains on a $256 \times 256$ lattice with
+periodic boundary conditions and evolved for $100$ time steps of
+$0.6\,\text{s}$ each, yielding a total simulation time of $60\,\text{s}$.
+Microstructure snapshots were exported as grain ID maps and used to construct
+training pairs $(M^{(t)},\, M^{(t + \Delta t)})$ for all evaluated models.
+
+\subsection{Dataset Organization}
+\label{sec:data_organization}
+
+The training dataset is constructed from $N_{\text{sets}}$ independent phase
+field simulations, each initialized with a distinct randomly generated
+polycrystalline microstructure. From each simulation, a single frame pair
+$(M^{(t)}, M^{(t + \Delta t)})$ is sampled as one training set, where the
+starting frame $t$ is drawn uniformly at random from the first 30 frames of
+the sequence and the measurement interval $\Delta t$ is held fixed as a
+hyperparameter. The number of training sets $N_{\text{sets}}$ is therefore
+equivalent to the number of independent simulations used for training, and
+serves as the primary hyperparameter controlling training data volume. A
+separate set of independently generated simulations, unseen during training,
+is reserved exclusively for evaluation. As illustrated in
+Fig.~\ref{fig:dataset}, each training pair consists of only two snapshots
+separated by the measurement interval $\Delta t$; intermediate frames are not
+used, reflecting the sparse sampling conditions characteristic of experimental
+data acquisition, where only a few measurements with long measurement
+intervals are available.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{Figure/Picture4}
+    \caption{Illustration of the dataset organization. Left: $N_{\text{sets}}$
+    independent phase field simulations, each evolved from $t = 0$ to
+    $t = 60\,\text{s}$. From each simulation, one frame pair
+    $(M^{(t)}, M^{(t+\Delta t)})$ is sampled with $t$ drawn randomly from
+    the first 30 frames. Right: the resulting training pairs, where only the
+    two sampled frames are retained and intermediate frames (shown as empty
+    placeholders) represent the measurement interval $\Delta t$. This
+    organization directly mirrors experimental conditions in which only a few
+    measurements separated by long measurement intervals are available.}
+    \label{fig:dataset}
+\end{figure}
+
+% ================================================================
+\section{Results \& Discussion}
+\label{sec:result_discussion}
+% ================================================================
+
+This section presents a comprehensive evaluation of Q-PIGEON organized along
+two complementary axes. First, we benchmark Q-PIGEON against four competing
+baseline models, DeepONet, ResUNet, MS-LSTM, and E3D-LSTM, to establish
+its superiority in grain growth prediction, examining both pixel-level
+microstructure fidelity and macroscopic grain growth statistics across varying
+measurement intervals. Second, we conduct an internal ablation study sweeping
+over Q-PIGEON's key training hyperparameters --- the number of training pairs
+$N_{\text{sets}}$ and the measurement interval $\Delta t$, to characterize
+its data efficiency and demonstrate robustness when trained from a few
+measurements. In both analyses, model performance is assessed at two
+complementary levels: the microscopic evolution of individual grain boundary
+configurations and the macroscopic statistical kinetics of mean grain area
+growth, ensuring that conclusions are robust across both structural and
+engineering-relevant metrics.
+
+% ----------------------------------------------------------------
+\subsection{Microstructure Evolution}
+% ----------------------------------------------------------------
+
+To simultaneously evaluate the qualitative and quantitative agreement between
+model predictions and the ground truth at the microstructural level, we
+visualize the grain growth evolution across all five methods alongside
+pixel-wise difference maps, as shown in Fig.~\ref{fig:model_vs_time}. Each
+simulation is trained on $N_{\text{sets}} = 5$ measurements with a
+measurement interval of $\Delta t = 6.0$\,s between frame pairs
+(corresponding to 10 simulation steps, where each step represents $0.6$\,s).
+Qualitatively, the predictions of MS-LSTM and E3D-LSTM exhibit visible
+structural collapse beyond $t = 24$\,s, producing fragmented and physically
+unrealistic microstructures that bear no resemblance to the phase field
+ground truth. In contrast, Q-PIGEON, DeepONet, and ResUNet all maintain
+plausible grain structures throughout the simulation, making their relative
+performance difficult to assess by visual inspection alone.
+
+To enable quantitative comparison, we compute a pixel-wise error fraction $E$
+between each predicted microstructure and the ground truth, defined as:
+\begin{equation}
+    E = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\!\left[\hat{g}_i \neq g_i\right],
+    \label{eq:pixel_error}
+\end{equation}
+where $\hat{g}_i$ and $g_i$ denote the predicted and ground-truth grain ID at
+pixel $i$, respectively, $N$ is the total number of pixels, and
+$\mathbf{1}[\cdot]$ is the indicator function. In the difference maps shown
+in the rightmost column of Fig.~\ref{fig:model_vs_time}, light-colored pixels
+indicate correctly predicted grain IDs ($\hat{g}_i = g_i$), while dark-colored
+pixels indicate mispredictions ($\hat{g}_i \neq g_i$). The value of $E$ is
+annotated at each time step directly on the prediction panels in
+Fig.~\ref{fig:model_vs_time}, enabling a full view of error evolution
+throughout the simulation. Q-PIGEON consistently achieves the lowest pixel
+error across all time steps, and at the final frame $t = 48$\,s attains
+$E = 39.5\%$, outperforming ResUNet ($47.2\%$) and DeepONet ($50.3\%$).
+Crucially, this advantage is not limited to the final state: Q-PIGEON
+maintains closer agreement with the ground truth at every intermediate frame,
+demonstrating that its local action-based formulation sustains superior
+microstructural fidelity throughout the entire dynamic evolution. MS-LSTM and
+E3D-LSTM both reach $E = 100.0\%$ at $t = 48$\,s, confirming complete
+prediction failure at late stages.
+
+% ----------------------------------------------------------------
+\subsection{Robustness to Long Measurement Intervals}
+% ----------------------------------------------------------------
+
+In practical experimental settings, acquiring densely sampled time-series
+microstructure images for model training is often infeasible. Physical or
+chemical constraints, limited instrument availability, or the intrinsic
+timescales of the underlying processes frequently necessitate long measurement
+intervals between consecutive observations. A model that relies on fine-grained
+temporal supervision may therefore fail to generalize when trained from a few
+measurements with long measurement intervals, limiting its applicability to
+real experimental data. To assess robustness under such conditions, we evaluate
+all five models when trained with input image pairs drawn at progressively
+increasing measurement intervals: $\Delta t = 0.6$, $3.0$, $6.0$, and
+$12.0$\,s, corresponding to 1, 5, 10, and 20 simulation steps per training
+pair, respectively. In each setting, $N_{\text{sets}} = 5$ pairs of phase
+field simulation snapshots are used for training, and all models are tested
+by rolling out predictions to $t = 12$\,s. The resulting predicted
+microstructures at the final simulation step are shown in
+Fig.~\ref{fig:robustness}, with the pixel error fraction $E$
+(Eq.~\ref{eq:pixel_error}) annotated in the top-right corner of each panel.
+Across all four measurement intervals, Q-PIGEON consistently achieves the
+lowest pixel error fraction among all evaluated models, attaining
+$E = 10.4\%$, $14.3\%$, $14.0\%$, and $18.5\%$ at $\Delta t = 0.6$, $3.0$,
+$6.0$, and $12.0$\,s, respectively. Notably, Q-PIGEON's error remains below
+$19\%$ even at the longest measurement interval of $\Delta t = 12.0$\,s,
+demonstrating that its local action-based learning paradigm can extract
+physically meaningful grain boundary dynamics under sparse training conditions.
+In contrast, the competing methods exhibit sharply degraded performance as the
+measurement interval increases. DeepONet maintains visually plausible
+predictions throughout but sustains substantially higher errors in the range
+of $20$--$30\%$ across all intervals. ResUNet performs comparably to DeepONet
+at short intervals ($\Delta t \leq 6.0$\,s) but suffers a pronounced collapse
+at $\Delta t = 12.0$\,s, where $E$ rises to $81.8\%$ and the predicted
+microstructure is dominated by spurious, pixelated artifacts along grain
+boundaries. The recurrent architectures, MS-LSTM and E3D-LSTM, are the least
+robust: MS-LSTM fails catastrophically at $\Delta t = 6.0$\,s
+($E = 100.0\%$), while E3D-LSTM begins to collapse as early as
+$\Delta t = 3.0$\,s ($E = 95.5\%$), producing physically meaningless
+stripe-like or fragmented patterns. These results collectively demonstrate
+that Q-PIGEON's superior performance is not confined to densely sampled
+regimes; its advantage is most pronounced precisely in the practically
+challenging scenario of long measurement intervals, underscoring its
+suitability for real experimental data acquisition conditions.
+
+% ----------------------------------------------------------------
+\subsection{Macroscopic Statistical Comparison}
+% ----------------------------------------------------------------
+
+While pixel-level microstructure predictions provide valuable quantitative
+insight, many practical engineering decisions rely on macroscopic statistical
+descriptors rather than the precise spatial arrangement of individual grains.
+For instance, the mean grain size governs mechanical properties such as yield
+strength via the Hall--Petch relation, determines recrystallization kinetics
+relevant to thermomechanical processing, and sets the length scale for
+diffusion-controlled degradation in high-temperature applications. Accurate
+prediction of how these statistical quantities evolve over time is therefore
+of direct engineering relevance, independent of whether the exact grain
+boundary positions are reproduced.
+
+To assess model performance at this macroscopic level, we compute the mean
+grain area $\langle A \rangle(t)$ as a function of simulation time for each
+model and compare it against the ground-truth phase field reference curve.
+Fig.~\ref{fig:grain_area} presents this comparison across all five models and
+all four measurement intervals ($\Delta t = 0.6$, $3.0$, $6.0$, and
+$12.0$\,s). In each subplot, the orange dashed line denotes the ground-truth
+phase field simulation, serving as the reference growth trajectory. Each
+model is trained five times with different random seeds; the resulting five
+$\langle A \rangle(t)$ curves are overlaid as solid lines, and the shaded band
+spanning their pointwise minimum-to-maximum envelope visualizes the
+cross-seed variability of the model under each training configuration.
+
+Focusing first on the predicted growth trajectories, Q-PIGEON (top row) closely
+follows the reference curve across all four measurement intervals, accurately
+capturing not only the final grain size at $t = 60$\,s (100 steps) but also
+the transient growth dynamics throughout the entire simulation. This dual
+fidelity --- at both the microscopic and macroscopic levels --- demonstrates
+that Q-PIGEON's local action-based formulation learns the underlying grain
+coarsening kinetics rather than merely fitting the appearance of individual
+frames. In contrast, the competing models systematically underestimate the
+grain growth speed: their predicted $\langle A \rangle(t)$ curves grow at a
+noticeably slower rate than the reference, with the gap widening progressively
+at later time steps and at longer measurement intervals. MS-LSTM and E3D-LSTM
+exhibit the most severe underestimation, with their curves remaining nearly
+flat at large measurement intervals, confirming the complete failure of these
+recurrent architectures to reproduce coarsening dynamics when trained from a
+few measurements. Turning to the cross-seed variability, Q-PIGEON consistently
+produces a narrow shaded band across all intervals, indicating that its
+predictions are highly reproducible regardless of random initialization. This
+stability is particularly notable at $\Delta t = 12.0$\,s, where all other
+models show substantially wider bands, reflecting sensitivity to the choice
+of random seed and suggesting that their training is less well-conditioned
+under sparse data. The combination of accurate growth-rate prediction and low
+inter-seed variability establishes Q-PIGEON as the most reliable model for
+predicting grain coarsening statistics across the full range of experimental
+data acquisition conditions examined here.
+
+% ----------------------------------------------------------------
+\subsection{Effect of Training Data Amount on Microstructure Prediction}
+% ----------------------------------------------------------------
+
+The preceding analyses have established Q-PIGEON's superiority over all
+competing baseline models in terms of both pixel-level microstructure fidelity
+and macroscopic grain growth kinetics. We now turn to an ablation study of
+Q-PIGEON's own training configuration, specifically examining how the number
+of training measurements and the measurement interval affect prediction
+performance. Fig.~\ref{fig:nsets_ablation} presents a $4 \times 4$ grid of
+predicted microstructures at $t = 12.0$\,s, sweeping over $N_{\text{sets}}
+\in \{1, 5, 10, 20\}$ training measurements (rows) and $\Delta t \in
+\{0.6, 3.0, 6.0, 12.0\}$\,s measurement intervals (columns), with the pixel
+error fraction $E$ annotated in the top-right corner of each panel. To
+isolate the effect of training data diversity from the confounding effect of
+total data volume, the number of training epochs is scaled inversely with
+$N_{\text{sets}}$, keeping the product $\text{epochs} \times N_{\text{sets}}$
+constant across all rows. Under this controlled setting, increasing the number
+of training measurements yields no systematic reduction in $E$: the error
+fractions remain consistently low across all four rows, indicating that the
+number of training measurements has negligible influence on model performance.
+This result implies that a single $256 \times 256$ grain structure image pair
+with $\sim$256 grains is sufficient to train Q-PIGEON to an accuracy
+comparable to that achieved with 20 measurements. The underlying reason is
+that Q-PIGEON's action-based formulation focuses exclusively on local grain
+boundary migration rules rather than learning a global mapping between
+microstructure states. Because each pixel neighborhood constitutes an
+independent training sample, a single lattice image already provides a large
+number of spatially distinct local configurations, supplying the model with
+sufficient coverage of the relevant physics without requiring additional
+global snapshots. This locality prior not only confers exceptional data
+efficiency but also demonstrates that Q-PIGEON is directly applicable to
+experimental settings where only a few microstructure measurements are
+available.
+
+% ----------------------------------------------------------------
+\subsection{Effect of Training Data Amount on Growth Kinetics}
+% ----------------------------------------------------------------
+
+To further validate this finding at the macroscopic level,
+Fig.~\ref{fig:qpigeon_area_growth} presents the mean grain area growth curves
+under the same $4 \times 4$ parametric sweep. The results mirror the
+microstructure-level observations: Q-PIGEON accurately tracks the phase-field
+ground truth across all 16 configurations, and neither reducing $N_{\text{sets}}$
+to 1 measurement nor increasing $\Delta t$ to a long measurement interval of
+$12$\,s leads to a notable degradation in the predicted growth kinetics. This
+consistency confirms that Q-PIGEON's data efficiency is not limited to
+pixel-level accuracy but extends equally to macroscopic grain growth
+statistics. Since macroscopic quantities such as mean grain size and growth
+rate are precisely the metrics of primary engineering relevance --- governing
+material properties such as mechanical strength, thermal conductivity, and
+recrystallization behavior --- this result highlights Q-PIGEON's practical
+advantage in real-world applications where only a few measurements are
+available, reinforcing the conclusion that a single image pair is sufficient
+for reliable prediction across both structural and statistical metrics.
+
+\begin{figure*}[htbp]
+    \centering
+    \finalfigure{Figure/Fig1_6x5.png}
+    \caption{Qualitative comparison of grain growth predictions across five
+    methods over 80 simulation steps, trained on $N_{\text{sets}} = 5$
+    measurements with a measurement interval of $\Delta t = 6.0$\,s. The
+    first row shows the ground-truth phase field simulation results at time
+    steps $t = 0, 12, 24, 36$, and $48$\,s. The subsequent rows display
+    predictions from Q-PIGEON, DeepONet, ResUNet, MS-LSTM, and E3D-LSTM,
+    respectively. The pixel error fraction $E$ is annotated in the top-right
+    corner of each prediction panel, and the rightmost column presents the
+    corresponding pixel-wise difference map at the final time step $t = 48$\,s
+    against the phase field ground truth. Q-PIGEON achieves the best overall
+    performance among all evaluated methods. While the microstructure snapshots
+    of Q-PIGEON, DeepONet, and ResUNet appear visually similar and are
+    difficult to distinguish by naked eye, the difference maps reveal a clear
+    quantitative separation: Q-PIGEON attains the lowest pixel error of
+    $39.5\%$ at $t = 48$\,s, compared to $47.2\%$ for ResUNet and $50.3\%$
+    for DeepONet, indicating that Q-PIGEON more accurately reproduces grain
+    boundary positions and grain morphology at late simulation stages. In stark
+    contrast, MS-LSTM and E3D-LSTM both reach a pixel error of $100.0\%$ at
+    $t = 48$\,s, reflecting complete structural collapse: their predictions
+    deteriorate into increasingly noisy, fragmented, and physically unrealistic
+    microstructures beyond $t = 24$\,s, bearing no resemblance to the ground
+    truth. These results demonstrate that Q-PIGEON's local action-based
+    formulation provides substantially superior long-term stability and spatial
+    accuracy compared to direct image-to-image prediction approaches.}
+    \label{fig:model_vs_time}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \finalfigure{Figure/Fig2_5x4_steps.png}
+    \caption{Robustness evaluation of all five models trained with
+    $N_{\text{sets}} = 5$ measurements of phase field simulation data at
+    varying measurement intervals ($\Delta t = 0.6, 3.0, 6.0$, and
+    $12.0$\,s). Each panel shows the predicted microstructure at $t = 12$\,s,
+    with the pixel error fraction $E$ (Eq.~\ref{eq:pixel_error}) annotated in
+    the top-right corner of each panel. Q-PIGEON (top row) produces physically
+    realistic grain structures across all four measurement intervals,
+    consistently achieving the lowest pixel error among all methods:
+    $E = 10.4\%$, $14.3\%$, $14.0\%$, and $18.5\%$ at $\Delta t = 0.6, 3.0,
+    6.0$, and $12.0$\,s, respectively, demonstrating remarkable robustness to
+    long measurement intervals. DeepONet (second row) maintains visually
+    plausible predictions throughout but with substantially higher errors
+    ranging from $20.2\%$ to $29.9\%$, indicating persistent boundary
+    displacement even at short intervals. ResUNet (third row) performs
+    comparably to DeepONet at $\Delta t \leq 6.0$\,s ($E = 17.8\%$--$18.4\%$),
+    but degrades severely at $\Delta t = 12.0$\,s ($E = 81.8\%$), producing
+    noisy, pixelated grain boundaries. MS-LSTM (fourth row) and E3D-LSTM
+    (bottom row) suffer catastrophic failure at longer measurement intervals:
+    MS-LSTM collapses at $\Delta t = 6.0$\,s ($E = 100.0\%$), while E3D-LSTM
+    begins to fail as early as $\Delta t = 3.0$\,s ($E = 95.5\%$), both
+    producing physically meaningless stripe-like or fragmented artifacts.
+    These results demonstrate that Q-PIGEON's local action-based learning
+    paradigm is fundamentally more robust to long measurement intervals than
+    conventional sequence-to-sequence and direct image prediction approaches.}
+    \label{fig:robustness}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \finalfigure{Figure/Fig3_grain_area_vs_time_with_seeds.png}
+    \caption{Comparison of mean grain area over simulation time for all five
+    models trained with $N_{\text{sets}} = 5$ measurements at four measurement
+    intervals ($\Delta t = 0.6$, $3.0$, $6.0$, and $12.0$\,s). In each
+    subplot, the orange dashed line represents the ground-truth phase field
+    simulation. The solid lines show predictions from five independent training
+    runs with different random seeds, and the shaded band spans the
+    minimum-to-maximum envelope across all seeds, reflecting model variability
+    under the same training configuration. Q-PIGEON (top row) closely tracks
+    the ground-truth growth curve across all four measurement intervals, with
+    a narrow seed variability band indicating both accurate grain coarsening
+    kinetics and robust reproducibility regardless of initialization. DeepONet
+    (second row) follows the general growth trend but consistently
+    underestimates grain growth speed, producing curves that diverge
+    increasingly from the ground truth at later time steps, with variability
+    widening at longer measurement intervals. ResUNet (third row) similarly
+    underestimates growth speed; while individual seeds occasionally approach
+    the reference at $\Delta t = 12.0$\,s, the wide shaded band reveals high
+    sensitivity to random initialization. MS-LSTM (fourth row) produces
+    near-flat growth curves at $\Delta t = 6.0$ and $12.0$\,s, with the shaded
+    band collapsing toward the baseline, indicating complete failure to capture
+    coarsening dynamics when trained from a few measurements with long
+    measurement intervals. E3D-LSTM (bottom row) exhibits near-zero grain
+    growth across virtually all measurement intervals, with curves and shaded
+    bands concentrated near the initial grain area, confirming its inability
+    to learn any meaningful grain evolution. These results demonstrate that
+    Q-PIGEON most accurately and consistently reproduces grain growth kinetics
+    across the full range of measurement intervals examined here.}
+    \label{fig:grain_area}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \finalfigure{Figure/Fig4_QPIGEON_4x4_nsets_nstep_lattice.png}
+    \caption{Parametric study of Q-PIGEON's performance across varying numbers
+    of training measurements ($N_{\text{sets}} = 1, 5, 10$, and $20$) and
+    measurement intervals ($\Delta t = 0.6, 3.0, 6.0$, and $12.0$\,s),
+    evaluated at $t = 12.0$\,s. The pixel error fraction $E$
+    (Eq.~\ref{eq:pixel_error}) is annotated in the top-right corner of each
+    panel. Across all 16 configurations, the number of training measurements
+    has negligible effect on prediction accuracy: the error fractions remain
+    consistently low regardless of whether $N_{\text{sets}} = 1$ or
+    $N_{\text{sets}} = 20$, with no systematic improvement as more
+    measurements are added. Notably, even with a single training measurement
+    ($N_{\text{sets}} = 1$), Q-PIGEON produces physically plausible grain
+    structures with well-defined boundaries and correct coarsening patterns
+    across all four measurement intervals, demonstrating exceptional data
+    efficiency. This robustness stems from Q-PIGEON's local action-based
+    formulation: by learning boundary migration rules rather than global
+    microstructure mappings, the model generalizes effectively from a few
+    measurements regardless of the measurement interval.}
+    \label{fig:nsets_ablation}
+\end{figure*}
+
+\begin{figure*}[htbp]
+    \centering
+    \finalfigure{Figure/Fig5_QPIGEON_1row_area_with_original.png}
+    \caption{Average grain area growth curves for Q-PIGEON across the full
+    parametric space of training measurements ($N_\text{sets} = 1, 5, 10, 20$)
+    and measurement intervals ($\Delta t = 0.6, 3, 6, 12$\,s). The colored
+    solid lines represent Q-PIGEON predictions for different $N_\text{sets}$
+    values, and the black dashed lines represent the ground-truth phase field
+    simulation in each subplot. Across all 16 configurations, Q-PIGEON
+    consistently tracks the overall growth trend of the phase field simulation,
+    with the predicted curves closely following the ground-truth trajectory.
+    The gap between predicted and ground-truth curves remains relatively small
+    and stable regardless of the training configuration, confirming Q-PIGEON's
+    robustness. With more measurements ($N_\text{sets} = 10$ and $20$), the
+    predicted growth curves slightly improve in alignment, but even with a
+    single measurement ($N_\text{sets} = 1$), the model captures the essential
+    grain growth kinetics. At longer measurement intervals ($\Delta t = 6$ and
+    $12$\,s), Q-PIGEON maintains its tracking ability despite the sparser
+    training data, demonstrating its capacity to infer fine-grained dynamics
+    from a few measurements with long measurement intervals.}
+    \label{fig:qpigeon_area_growth}
+\end{figure*}
+
+% ================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ================================================================
+
+We have presented Q-PIGEON, a reinforcement learning framework for
+polycrystalline grain growth prediction specifically designed for the practical
+experimental regime of a few measurements separated by long measurement
+intervals. By formulating grain boundary migration as a Markov Decision
+Process, Q-PIGEON treats each lattice site as an independent agent that learns
+to minimize local interfacial energy through discrete orientation-flip
+decisions. This physically grounded action space ensures that only orientations
+already present in the local neighborhood can be selected, providing a built-in
+constraint that prevents the generation of non-physical grain configurations, a property that direct image-to-image prediction methods inherently lack.
+
+\textbf{Superior performance over state-of-the-art baselines.}
+We benchmarked Q-PIGEON against four representative deep learning methods,
+DeepONet, ResUNet, MS-LSTM, and E3D-LSTM, across a systematic sweep of
+measurement intervals ($\Delta t = 0.6$--$12.0$\,s) and training data volumes
+($N_\text{sets} = 1$--$20$). Q-PIGEON consistently achieved the lowest
+pixel-level prediction error and most accurately reproduced macroscopic grain
+growth kinetics across all evaluated conditions. At the final simulation step
+($t = 48$\,s), Q-PIGEON attained a pixel error of $39.5\%$, outperforming
+ResUNet ($47.2\%$) and DeepONet ($50.3\%$), while MS-LSTM and E3D-LSTM
+reached complete structural collapse ($E = 100\%$). Under long measurement
+intervals, the performance gap widened sharply: Q-PIGEON maintained errors
+below $19\%$ at $\Delta t = 12.0$\,s, while ResUNet degraded to $81.8\%$ and
+both recurrent architectures failed catastrophically. In macroscopic grain
+area growth, Q-PIGEON closely tracked the phase field reference curve across
+all configurations, while competing methods systematically underestimated
+growth speed, with the widest discrepancy appearing at the longest measurement
+intervals. Q-PIGEON also demonstrated consistently narrow cross-seed
+variability, indicating robust and reproducible training regardless of
+initialization --- a property that competing methods lost under long
+measurement intervals.
+
+\textbf{Exceptional data efficiency from a few measurements.}
+The locality of Q-PIGEON's action-based formulation confers remarkable
+training efficiency. A single $256 \times 256$ microstructure image pair with
+approximately 256 grains provides thousands of spatially distinct boundary
+configurations, making performance with a single training measurement
+($N_\text{sets} = 1$) comparable to that achieved with 20 measurements. This
+holds across all evaluated measurement intervals and at both the pixel level
+and in macroscopic grain growth statistics, confirming that Q-PIGEON's data
+efficiency is a structural property of its local formulation rather than a
+regime-specific artifact. This result has direct practical implications:
+Q-PIGEON can be trained from as few as one pair of microstructure snapshots,
+directly matching the acquisition conditions of experimental techniques where
+collecting large training datasets is infeasible.
+
+\textbf{Outlook.}
+The current study demonstrates Q-PIGEON on 2D phase field simulations with
+isotropic grain boundary properties. Future work will extend Q-PIGEON to 3D
+microstructures and to anisotropic grain boundary energies. Most importantly,
+Q-PIGEON will be applied directly to experimental measurements acquired by 3D
+X-ray diffraction microscopy --- precisely the setting for which it was
+designed, where only a few non-adjacent snapshots separated by long
+measurement intervals are available per sample. We expect that the same
+locality prior that drives data efficiency in simulation will translate
+naturally to the sparser and noisier conditions of experimental acquisition,
+enabling for the first time the direct training of a physics-informed grain
+growth model from a few non-adjacent experimental microstructure measurements.
+
+% ---------------------------
+% Data / Code Availability
+% ---------------------------
+\section*{Data Availability}
+The data that support the findings of this study are available from the
+corresponding authors upon reasonable request.
+
+\section*{Code Availability}
+The code used to implement Q-PIGEON and perform the computational experiments
+in this study will be freely available at the following link:
+\url{https://github.com/EAGG-UF/Q-PIGEON}
+
+\section*{Acknowledgements}
+The authors would like to acknowledge financial support by the U.S. Department
+of Energy, Office of Science, Basic Energy Sciences under Award
+\#DE-SC0023380.
+
+\section*{Competing Interests}
+The authors declare no competing interests.
+
+\section*{Rights and Permissions}
+\textbf{Open Access} This article is licensed under a Creative Commons
+Attribution 4.0 International License, which permits use, sharing, adaptation,
+distribution and reproduction in any medium or format, as long as you give
+appropriate credit to the original author(s) and the source, provide a link
+to the Creative Commons license, and indicate if changes were made. The images
+or other third party material in this article are included in the article's
+Creative Commons license, unless indicated otherwise in a credit line to the
+material. If material is not included in the article's Creative Commons
+license and your intended use is not permitted by statutory regulation or
+exceeds the permitted use, you will need to obtain permission directly from
+the copyright holder. To view a copy of this license, visit
+\url{http://creativecommons.org/licenses/by/4.0/}
+
+% ---------------------------
+% Bibliography
+% ---------------------------
+%\bibliographystyle{plainnat}
+\bibliography{sample}
+
+\end{document}

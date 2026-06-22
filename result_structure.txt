@@ -1,0 +1,124 @@
+Q-PIGEON Result Directory Structure
+=====================================
+
+All experiment outputs are saved under:
+
+    ./data/result/
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+experiment_1/                        Experiment 1: parameter sweep
+                                     filter_zero_labels = False (baseline)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    sweep_config.json
+        Full sweep grid and fixed hyperparameters for this experiment.
+        Recorded once at launch time. Includes total_runs count.
+
+    train/
+        One sub-folder per training run, named by hyperparameters + timestamp:
+
+        obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(N)_pix(60000)_bs(5000)_nseq(S)_YYYYMMDD_HHMMSS/
+
+            config.json
+                All hyperparameters for this run. Key fields:
+                  data.n_samples            — number of sequences used
+                  training.n_step           — rollout steps / frame gap
+                  training.batch_size       — pixels sub-sampled per update
+                  training.total_budget     — epoch * total_seqs constant
+                  training.filter_zero_labels — False for experiment_1
+                  compute.seed              — random seed
+
+            loss_history.json
+                Per-epoch mean training loss.
+                  { "loss_history": [0.0123, 0.0118, ...] }
+
+            loss_curve.png
+                Plot of loss_history over epochs.
+
+            checkpoints/
+                epoch_0010.pt             Periodic checkpoint (every 10 epochs)
+                epoch_0020.pt
+                ...
+                final.pt                  End-of-training checkpoint.
+                                          Contains network weights, optimizer
+                                          state, full loss history, and
+                                          train_config dict.
+
+    test/
+        One sub-folder per test run, named to match its corresponding
+        training run (same run_name, without timestamp):
+
+        obs(17)_act(17)_mlpL(2)_lr(5e-05)_budget(100)_step(N)_pix(60000)_bs(5000)_nseq(S)_YYYYMMDD_HHMMSS/
+
+            config.json
+                Settings used for this test. Key fields:
+                  checkpoint               — path to the final.pt used
+                  data.seq_idx             — which sequence was used as IC
+                  simulation.n_steps       — how many steps were simulated
+                  results.pred_final_area  — predicted final avg grain area
+                  results.gt_final_area    — ground truth final avg grain area
+
+            grain_area_curve.png
+                Average grain area vs time step.
+                Blue line = Q-PIGEON prediction.
+                Red dashed = ground truth reference.
+
+            frame_comparison_grid.png
+                Side-by-side microstructure images at selected time steps
+                (t = 0, 20, 40, 60, 80, 100).
+                Left column = Q-PIGEON, right column = ground truth.
+
+            evolution.mp4
+                Full side-by-side animation of Q-PIGEON vs ground truth,
+                with a live grain area curve and moving time marker.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+experiment_2/                        Experiment 2: parameter sweep
+                                     filter_zero_labels = True
+                                     (all other params identical to exp_1)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    Identical layout to experiment_1.
+    The only difference visible in the files:
+
+        sweep_config.json
+            fixed_params.filter_zero_labels = true
+            description field explains the comparison rationale.
+
+        train/<run_name>/config.json
+            training.filter_zero_labels = true
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Other standalone result folders (not part of the sweep)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    agent/          Output from running agent.py directly (smoke test only).
+    train/          Output from running train.py directly (single ad-hoc run).
+    test/           Output from running test.py directly (single ad-hoc run).
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+How to compare experiment_1 vs experiment_2
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For any matched pair (same n_samples, n_step, seed, lr, etc.):
+
+  experiment_1/test/<run>/grain_area_curve.png   — without zero-label filter
+  experiment_2/test/<run>/grain_area_curve.png   — with zero-label filter
+
+The effect of filtering is most visible at larger n_step values (5, 10, 20),
+where rollout drift is most likely to produce all-zero labels.
+At n_step=1 there is no rollout drift so the two experiments should be
+equivalent.
+
+To identify matched runs across the two experiments, compare
+config.json fields:
+    data.n_samples
+    training.n_step
+    training.batch_size
+    training.learning_rate
+    compute.seed
+    training.total_budget
