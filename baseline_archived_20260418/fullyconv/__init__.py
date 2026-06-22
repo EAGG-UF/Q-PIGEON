@@ -1,1 +1,0 @@
-"""Fully-convolutional QA baseline."""

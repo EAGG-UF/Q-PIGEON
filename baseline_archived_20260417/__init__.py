@@ -1,1 +1,0 @@
-"""QPIGEON baseline package."""
