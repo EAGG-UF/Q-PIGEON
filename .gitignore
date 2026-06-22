@@ -47,10 +47,10 @@ runs/
 baseline_paper/
 baseline_paper/*.pdf
 
-# Archived experiments and paper drafts
+# Documentation, manuscript drafts, and archived experiments
+docs/
+template_paper/
 baseline_archived_*/
-template_paper/Figure_archived_*/
-template_paper/previous tex files/
 
 # LaTeX build artifacts
 *.aux
