@@ -1559,6 +1559,11 @@ def plot_fig5_qpigeon_area_1row(out_dir: Path) -> None:
         10: "#e15759",
         20: "#9c6acb",
     }
+    fig5_font_size = FIG_FONT_SIZE + 1
+    fig5_legend_kwargs = {
+        **FIG_LEGEND_KWARGS,
+        "fontsize": fig5_font_size,
+    }
 
     fig, axes = plt.subplots(1, len(cols), figsize=(8.8, 3.1))
     axes = np.asarray(axes).reshape(1, len(cols))[0]
@@ -1589,17 +1594,18 @@ def plot_fig5_qpigeon_area_1row(out_dir: Path) -> None:
             linewidth=1.8,
             label="Phase Field",
         )
-        ax.set_title(delta_t_label(n_step), fontsize=FIG_FONT_SIZE)
+        ax.set_title(delta_t_label(n_step), fontsize=fig5_font_size)
         ax.set_xlim(float(t_axis[0]), float(t_axis[-1]))
         ax.set_ylim(y_lo, y_hi)
-        ax.set_xlabel(FIG_XLABEL, fontsize=FIG_FONT_SIZE)
+        ax.set_xlabel(FIG_XLABEL, fontsize=fig5_font_size)
+        ax.tick_params(axis="both", labelsize=fig5_font_size, pad=FIG_TICK_PAD)
         if ci == 0:
-            ax.set_ylabel(r"Mean grain area (px$^2$)", fontsize=FIG_FONT_SIZE)
+            ax.set_ylabel(r"Mean grain area (px$^2$)", fontsize=fig5_font_size)
             ax.legend(
                 loc="upper left",
                 handlelength=1.8,
                 borderaxespad=0.4,
-                **FIG_LEGEND_KWARGS,
+                **fig5_legend_kwargs,
             )
         else:
             ax.tick_params(axis="y", left=False, labelleft=False)
