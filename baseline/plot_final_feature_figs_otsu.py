@@ -1503,7 +1503,9 @@ def _fig4_metric_labels(n_samples: int, n_step: int) -> tuple[str, str] | None:
     return metrics[0].replace("W1 ", "W "), metrics[1]
 
 
-def plot_fig4_qpigeon_id_ablation(out_dir: Path) -> None:
+def plot_fig4_qpigeon_ablation(out_dir: Path, *, view_kind: str) -> None:
+    if view_kind not in {"id", "boundary"}:
+        raise ValueError(f"Unsupported Fig4 view_kind: {view_kind}")
     rows = SWEEP_N_SAMPLES
     cols = FIG4_N_STEPS
     fig, axes = plt.subplots(len(rows), len(cols), figsize=FINAL_FIGSIZE)
@@ -1518,16 +1520,28 @@ def plot_fig4_qpigeon_id_ablation(out_dir: Path) -> None:
                 add_missing_panel(ax, "Missing")
             else:
                 ids2d, _ = loaded
-                _plot_id_panel(ax, ids2d)
-                add_panel_metrics(ax, _fig4_metric_labels(n_samples, n_step))
+                if view_kind == "id":
+                    _plot_id_panel(ax, ids2d)
+                else:
+                    _plot_boundary_panel(ax, ids2d)
+                add_panel_metrics(ax, _fig4_metric_labels(n_samples, n_step), opaque=True)
             if ri == 0:
                 ax.set_title(delta_t_label(n_step), fontsize=FIG_FONT_SIZE)
             if ci == 0:
                 ax.set_ylabel(n_sets_label(n_samples), fontsize=FIG_FONT_SIZE)
 
     fig.subplots_adjust(left=0.075, right=0.925, bottom=0.055, top=0.94, wspace=0.08, hspace=0.09)
-    save_final_figure(fig, out_dir / "Fig4_QPIGEON_ID_ablation.png")
+    suffix = "ID" if view_kind == "id" else "grain_boundary"
+    save_final_figure(fig, out_dir / f"Fig4_QPIGEON_{suffix}_ablation.png")
     plt.close(fig)
+
+
+def plot_fig4_qpigeon_id_ablation(out_dir: Path) -> None:
+    plot_fig4_qpigeon_ablation(out_dir, view_kind="id")
+
+
+def plot_fig4_qpigeon_grain_boundary_ablation(out_dir: Path) -> None:
+    plot_fig4_qpigeon_ablation(out_dir, view_kind="boundary")
 
 
 def plot_fig5_qpigeon_area_1row(out_dir: Path) -> None:
@@ -1889,6 +1903,8 @@ def main() -> None:
     if "4" in args.figs:
         print("[plot] fig=4 Q-PIGEON ID ablation")
         plot_fig4_qpigeon_id_ablation(args.out_dir)
+        print("[plot] fig=4 Q-PIGEON grain-boundary ablation")
+        plot_fig4_qpigeon_grain_boundary_ablation(args.out_dir)
     if "5" in args.figs:
         print("[plot] fig=5 Q-PIGEON one-row area curves")
         plot_fig5_qpigeon_area_1row(args.out_dir)
