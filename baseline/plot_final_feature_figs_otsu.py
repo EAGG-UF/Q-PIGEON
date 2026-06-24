@@ -104,6 +104,9 @@ FIG4_N_STEPS = [1, 5, 10, 20]
 DISPLAY_STEPS_FIG1 = [0, 25, 50, 75, 100]
 QPIGEON_SEED = 10
 FIG3_SEED_LIST = [10, 20, 30, 40, 50]
+FIG3_XLABEL = "Time(s)"
+FIG3_XLIM = (0.0, 60.0)
+FIG3_XTICKS = [0, 20, 40, 60]
 
 
 def time_label(step: int) -> str:
@@ -1840,7 +1843,8 @@ def plot_fig3(out_dir: Path, n_samples: int, boundary_threshold: float, workers:
                         label=model_label if si == 0 else None,
                     )
 
-            ax.set_xlim(t[0], t[-1])
+            ax.set_xlim(*FIG3_XLIM)
+            ax.set_xticks(FIG3_XTICKS)
             ax.set_ylim(bottom=y_lo, top=y_hi)
             style_final_axis(ax, show_grid=True)
 
@@ -1851,10 +1855,10 @@ def plot_fig3(out_dir: Path, n_samples: int, boundary_threshold: float, workers:
             else:
                 ax.tick_params(axis="y", left=False, labelleft=False)
             if ri == n_rows - 1:
-                ax.set_xlabel(FIG_XLABEL if ci == n_cols // 2 else "", fontsize=FIG_FONT_SIZE)
+                ax.set_xlabel(FIG3_XLABEL, fontsize=FIG_FONT_SIZE)
             else:
                 ax.tick_params(axis="x", bottom=False, labelbottom=False)
-            if ri == 0 and ci == 0:
+            if ci == 0:
                 ax.legend(
                     loc="upper left",
                     bbox_to_anchor=(0.10, 0.84),
