@@ -1560,8 +1560,11 @@ def plot_fig5_qpigeon_area_1row(out_dir: Path) -> None:
         20: "#9c6acb",
     }
 
-    fig, axes = plt.subplots(1, len(cols), figsize=(12.0, 3.0))
-    axes = np.asarray(axes).reshape(1, len(cols))[0]
+    fig = plt.figure(figsize=(8.8, 3.1))
+    gs = fig.add_gridspec(1, len(cols) + 1, width_ratios=[0.92, *([1.0] * len(cols))])
+    legend_ax = fig.add_subplot(gs[0, 0])
+    legend_ax.axis("off")
+    axes = np.asarray([fig.add_subplot(gs[0, ci + 1]) for ci in range(len(cols))])
     y_lo = float(gt_areas[0]) * 0.7
     y_hi = float(gt_areas[-1]) * 1.35
 
@@ -1595,12 +1598,14 @@ def plot_fig5_qpigeon_area_1row(out_dir: Path) -> None:
         ax.set_xlabel(FIG_XLABEL, fontsize=FIG_FONT_SIZE)
         if ci == 0:
             ax.set_ylabel(r"Mean grain area (px$^2$)", fontsize=FIG_FONT_SIZE)
-            ax.legend(loc="upper left", **FIG_LEGEND_KWARGS)
         else:
             ax.tick_params(axis="y", left=False, labelleft=False)
         style_final_axis(ax)
 
-    fig.subplots_adjust(left=0.055, right=0.985, bottom=0.24, top=0.84, wspace=0.12)
+    handles, labels = axes[0].get_legend_handles_labels()
+    legend_ax.legend(handles, labels, loc="center left", **FIG_LEGEND_KWARGS)
+
+    fig.subplots_adjust(left=0.035, right=0.985, bottom=0.21, top=0.86, wspace=0.25)
     save_final_figure(fig, out_dir / "Fig5_QPIGEON_1row_area_with_original.png")
     plt.close(fig)
 
