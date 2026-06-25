@@ -1530,7 +1530,7 @@ def plot_fig4_qpigeon_ablation(out_dir: Path, *, view_kind: str) -> None:
             if ci == 0:
                 ax.set_ylabel(n_sets_label(n_samples), fontsize=FIG_FONT_SIZE)
 
-    fig.subplots_adjust(left=0.075, right=0.925, bottom=0.055, top=0.94, wspace=0.08, hspace=0.09)
+    fig.subplots_adjust(left=0.075, right=0.925, bottom=0.025, top=0.945, wspace=0.08, hspace=0.09)
     suffix = "ID" if view_kind == "id" else "grain_boundary"
     save_final_figure(fig, out_dir / f"Fig4_QPIGEON_{suffix}_ablation.png")
     plt.close(fig)
