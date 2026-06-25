@@ -184,6 +184,16 @@ def average_grain_area(frames: np.ndarray) -> np.ndarray:
     )
 
 
+def boundary_mask_from_ids(ids2d: np.ndarray) -> np.ndarray:
+    ids2d = np.asarray(ids2d)
+    boundary = np.zeros(ids2d.shape, dtype=bool)
+    boundary[:-1, :] |= ids2d[:-1, :] != ids2d[1:, :]
+    boundary[1:, :] |= ids2d[1:, :] != ids2d[:-1, :]
+    boundary[:, :-1] |= ids2d[:, :-1] != ids2d[:, 1:]
+    boundary[:, 1:] |= ids2d[:, 1:] != ids2d[:, :-1]
+    return boundary.astype(np.float32)
+
+
 def cache_complete(cache_dir: Path) -> bool:
     return all(
         (cache_dir / name).exists()
@@ -309,7 +319,13 @@ def save_resolution_summary(results: dict[str, dict], out_path: Path) -> None:
         for ci, step in enumerate(DISPLAY_STEPS):
             ax = axes[ri, ci]
             ax.set_box_aspect(1)
-            ax.imshow(_frame_at(pred_frames, step), interpolation="nearest")
+            ax.imshow(
+                boundary_mask_from_ids(_frame_at(pred_frames, step)),
+                cmap="gray_r",
+                vmin=0.0,
+                vmax=1.0,
+                interpolation="nearest",
+            )
             ax.set_xticks([])
             ax.set_yticks([])
             if ri == 0:
